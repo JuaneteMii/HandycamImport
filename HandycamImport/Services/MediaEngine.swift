@@ -160,24 +160,51 @@ actor MediaEngine {
         }
     }
 
-    /// Uses explicit argument arrays (safe for any path characters) and avoids `yadif` on
-    /// single-frame extraction (which can drop frame 0 on short MPEG-2 clips).
+    /// Uses explicit argument arrays and handles FFmpeg 5.1's mjpeg `yuv420p` strictness
+    /// (`format=yuvj420p` + `-strict -1`) with PNG and uncompressed BMP fallbacks so
+    /// legacy MPEG-2 / AVCHD / MOD video thumbnails always generate reliably.
     private func generateFFmpegThumbnailSync(url: URL, outputURL: URL) -> UIImage? {
-        let attempts: [[String]] = [
-            // Attempt 1: 0.2s in, scaled cleanly to 420px wide
-            ["-y", "-i", url.path, "-ss", "00:00:00.2", "-vframes", "1", "-vf", "scale=420:-2", "-q:v", "5", outputURL.path],
-            // Attempt 2: immediate first frame without seeking
-            ["-y", "-i", url.path, "-vframes", "1", "-vf", "scale=420:-2", "-q:v", "5", outputURL.path],
-            // Attempt 3: raw first frame without any filter
-            ["-y", "-i", url.path, "-vframes", "1", outputURL.path]
+        let baseTemp = thumbDir.appendingPathComponent("tmp_\(UUID().uuidString)")
+        let pngURL = baseTemp.appendingPathExtension("png")
+        let bmpURL = baseTemp.appendingPathExtension("bmp")
+
+        defer {
+            try? FileManager.default.removeItem(at: pngURL)
+            try? FileManager.default.removeItem(at: bmpURL)
+        }
+
+        let attempts: [(args: [String], out: URL)] = [
+            // Attempt 1: 0.2s in, JPEG with explicit yuvj420p + -strict -1 (fixes FFmpeg 5.1 mjpeg error)
+            (
+                ["-y", "-i", url.path, "-ss", "0.2", "-frames:v", "1", "-vf", "scale=420:-2,format=yuvj420p", "-strict", "-1", "-q:v", "5", outputURL.path],
+                outputURL
+            ),
+            // Attempt 2: frame 0 JPEG with yuvj420p + -strict -1
+            (
+                ["-y", "-i", url.path, "-frames:v", "1", "-vf", "scale=420:-2,format=yuvj420p", "-strict", "-1", "-q:v", "5", outputURL.path],
+                outputURL
+            ),
+            // Attempt 3: frame 0 PNG (avoids mjpeg completely)
+            (
+                ["-y", "-i", url.path, "-frames:v", "1", "-vf", "scale=420:-2", "-f", "image2", "-c:v", "png", pngURL.path],
+                pngURL
+            ),
+            // Attempt 4: frame 0 raw BMP (zero external codec dependencies, natively read by UIImage)
+            (
+                ["-y", "-i", url.path, "-frames:v", "1", "-vf", "scale=420:-2", "-f", "image2", "-c:v", "bmp", bmpURL.path],
+                bmpURL
+            )
         ]
 
-        for args in attempts {
-            try? FileManager.default.removeItem(at: outputURL)
-            let session = FFmpegKit.execute(withArguments: args)
+        for attempt in attempts {
+            try? FileManager.default.removeItem(at: attempt.out)
+            let session = FFmpegKit.execute(withArguments: attempt.args)
             if ReturnCode.isSuccess(session?.getReturnCode()),
-               let data = try? Data(contentsOf: outputURL),
+               let data = try? Data(contentsOf: attempt.out),
                let img = UIImage(data: data) {
+                if attempt.out != outputURL, let jpeg = img.jpegData(compressionQuality: 0.78) {
+                    try? jpeg.write(to: outputURL)
+                }
                 return img
             }
         }

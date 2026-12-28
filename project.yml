@@ -27,8 +27,8 @@ targets:
       path: HandycamImport/Resources/Info.plist
       properties:
         CFBundleDisplayName: Handycam
-        CFBundleShortVersionString: "1.0.7"
-        CFBundleVersion: "8"
+        CFBundleShortVersionString: "1.0.8"
+        CFBundleVersion: "9"
         UILaunchScreen:
           UIColorName: ""
         UISupportedInterfaceOrientations:
