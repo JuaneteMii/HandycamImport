@@ -7,8 +7,8 @@ enum MediaKind: String, Codable, Hashable, Sendable {
 
     var displayName: String {
         switch self {
-        case .video: return "Vídeo"
-        case .photo: return "Foto"
+        case .video: return L10n.tr("media.video")
+        case .photo: return L10n.tr("media.photo")
         }
     }
 }
@@ -62,12 +62,21 @@ struct MediaDaySection: Identifiable, Hashable {
 }
 
 enum MediaFilter: String, CaseIterable, Identifiable {
-    case all = "Todos"
-    case unimported = "Nuevos"
-    case videos = "Vídeos"
-    case photos = "Fotos"
+    case all
+    case unimported
+    case videos
+    case photos
 
     var id: String { rawValue }
+
+    var localizedTitle: String {
+        switch self {
+        case .all: return L10n.tr("filter.all")
+        case .unimported: return L10n.tr("filter.new")
+        case .videos: return L10n.tr("filter.videos")
+        case .photos: return L10n.tr("filter.photos")
+        }
+    }
 
     var systemImage: String {
         switch self {
@@ -80,11 +89,19 @@ enum MediaFilter: String, CaseIterable, Identifiable {
 }
 
 enum VideoQualityPreset: String, CaseIterable, Identifiable, Codable {
-    case high = "Alta (recomendado)"
-    case balanced = "Equilibrada"
-    case archive = "Máxima (archivo)"
+    case high
+    case balanced
+    case archive
 
     var id: String { rawValue }
+
+    var localizedTitle: String {
+        switch self {
+        case .high: return L10n.tr("quality.high")
+        case .balanced: return L10n.tr("quality.balanced")
+        case .archive: return L10n.tr("quality.archive")
+        }
+    }
 
     var videoBitrateKbps: Int {
         switch self {
@@ -96,9 +113,9 @@ enum VideoQualityPreset: String, CaseIterable, Identifiable, Codable {
 
     var descriptionText: String {
         switch self {
-        case .balanced: return "4 Mbps · H.264 · Archivos más ligeros"
-        case .high: return "6,5 Mbps · H.264 · Ideal para Sony Handycam 576i/480i y HD"
-        case .archive: return "10 Mbps · H.264 · Máxima fidelidad original"
+        case .balanced: return L10n.tr("quality.balanced.desc")
+        case .high: return L10n.tr("quality.high.desc")
+        case .archive: return L10n.tr("quality.archive.desc")
         }
     }
 }

@@ -10,7 +10,9 @@
 		0E7E6E201F9FA73EFE945556 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64D19F8532264A4122236E3A /* ContentView.swift */; };
 		2374F5F4DD3923C9E004773B /* ImportHistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C682A34524257E359DB64110 /* ImportHistoryStore.swift */; };
 		290D3FE6F0A1F9F28CFACAC7 /* ImportViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6C40DD4BB19749587D8E9F9 /* ImportViewModel.swift */; };
+		2E03A016F2F7346187F64265 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = DDB602EED5FCF347D712FBEE /* Localizable.strings */; };
 		3532D344A41A678AA18D2018 /* PhotosImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0646B78FE9BA42075A870B08 /* PhotosImporter.swift */; };
+		428511103B51A5A812EA24F6 /* InteractiveHandycamHero.swift in Sources */ = {isa = PBXBuildFile; fileRef = D998D2104A1F50EA6D3F2AC9 /* InteractiveHandycamHero.swift */; };
 		57657A4BE94C842DC74BC67F /* LiquidGlassHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBCBEBD8D039ED9950C59D2D /* LiquidGlassHelpers.swift */; };
 		5BCC2F410854A11397695A3A /* FFmpeg-Kit in Embed Frameworks */ = {isa = PBXBuildFile; productRef = D6133383C82391E0F7A86F3B /* FFmpeg-Kit */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		69D0E4BC568DB4A34E0CCE45 /* FFmpeg-Kit in Frameworks */ = {isa = PBXBuildFile; productRef = D6133383C82391E0F7A86F3B /* FFmpeg-Kit */; };
@@ -20,6 +22,7 @@
 		868B781D094980DE5924A76A /* MediaEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23D07B99E1B84F80F43202A4 /* MediaEngine.swift */; };
 		87C4B425E050CE42FA69E3CE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 201B170C9FC62AA44D2C1F3A /* Assets.xcassets */; };
 		9E61481659A33ADAB42956F4 /* MediaThumbnailCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DE0444286CF42C0D8DDAF73 /* MediaThumbnailCell.swift */; };
+		B081BB43E1E0214DEBB16246 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD59A9FB78553C219692EA8E /* Localization.swift */; };
 		C66BD3BB9ED5DD6E35B6A5D8 /* MediaModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AF0C1A12FDF94AD37DF6810 /* MediaModels.swift */; };
 		D2F291673231D81A9F298039 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 0075B5093FCFAF0B64A74033 /* AppIcon.icon */; };
 		EB1C5A0D24E40C1D7BCDE94C /* HandycamScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EF0B8273DE5567E034403FE /* HandycamScanner.swift */; };
@@ -43,12 +46,18 @@
 /* Begin PBXFileReference section */
 		0075B5093FCFAF0B64A74033 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		0646B78FE9BA42075A870B08 /* PhotosImporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosImporter.swift; sourceTree = "<group>"; };
+		1D6F8B14E5D4CCEF9101AE06 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
 		201B170C9FC62AA44D2C1F3A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		20A19DC315503D72A6CDB8FA /* DocumentFolderPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentFolderPicker.swift; sourceTree = "<group>"; };
 		23D07B99E1B84F80F43202A4 /* MediaEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaEngine.swift; sourceTree = "<group>"; };
+		2544BB7E9D1E4CFF6FA13042 /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/Localizable.strings; sourceTree = "<group>"; };
 		3AF0C1A12FDF94AD37DF6810 /* MediaModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaModels.swift; sourceTree = "<group>"; };
+		42210A440C07CDD44341EC01 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
+		557F9298B00B51241FBA7748 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		5E2A5F28F00102D40317A61C /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
 		64D19F8532264A4122236E3A /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		6C14B8F6E80EF5FACC74AB30 /* HandycamImport.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HandycamImport.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		78C97EBCF9F85A38A6CA20AA /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		7DE0444286CF42C0D8DDAF73 /* MediaThumbnailCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaThumbnailCell.swift; sourceTree = "<group>"; };
 		91E9459AF7164CF9C72926D1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9EF0B8273DE5567E034403FE /* HandycamScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandycamScanner.swift; sourceTree = "<group>"; };
@@ -57,7 +66,10 @@
 		B6C40DD4BB19749587D8E9F9 /* ImportViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportViewModel.swift; sourceTree = "<group>"; };
 		B8A07092EB545561E086FF57 /* HandycamImportApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandycamImportApp.swift; sourceTree = "<group>"; };
 		C682A34524257E359DB64110 /* ImportHistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportHistoryStore.swift; sourceTree = "<group>"; };
+		D5E6D275D55EB2DF5A3BE2CB /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		D998D2104A1F50EA6D3F2AC9 /* InteractiveHandycamHero.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractiveHandycamHero.swift; sourceTree = "<group>"; };
 		DBCBEBD8D039ED9950C59D2D /* LiquidGlassHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassHelpers.swift; sourceTree = "<group>"; };
+		FD59A9FB78553C219692EA8E /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -77,6 +89,7 @@
 			children = (
 				64D19F8532264A4122236E3A /* ContentView.swift */,
 				20A19DC315503D72A6CDB8FA /* DocumentFolderPicker.swift */,
+				D998D2104A1F50EA6D3F2AC9 /* InteractiveHandycamHero.swift */,
 				DBCBEBD8D039ED9950C59D2D /* LiquidGlassHelpers.swift */,
 				AA4B45AA4F102273749C2905 /* MediaPreviewSheet.swift */,
 				7DE0444286CF42C0D8DDAF73 /* MediaThumbnailCell.swift */,
@@ -107,6 +120,7 @@
 			children = (
 				9EF0B8273DE5567E034403FE /* HandycamScanner.swift */,
 				C682A34524257E359DB64110 /* ImportHistoryStore.swift */,
+				FD59A9FB78553C219692EA8E /* Localization.swift */,
 				23D07B99E1B84F80F43202A4 /* MediaEngine.swift */,
 				0646B78FE9BA42075A870B08 /* PhotosImporter.swift */,
 			);
@@ -119,6 +133,7 @@
 				0075B5093FCFAF0B64A74033 /* AppIcon.icon */,
 				201B170C9FC62AA44D2C1F3A /* Assets.xcassets */,
 				91E9459AF7164CF9C72926D1 /* Info.plist */,
+				DDB602EED5FCF347D712FBEE /* Localizable.strings */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -183,7 +198,13 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
+				de,
 				en,
+				es,
+				fr,
+				it,
+				ja,
+				pt,
 			);
 			mainGroup = CE8848A2938CFCBFDE5482B9;
 			minimizedProjectReferenceProxies = 1;
@@ -207,6 +228,7 @@
 			files = (
 				D2F291673231D81A9F298039 /* AppIcon.icon in Resources */,
 				87C4B425E050CE42FA69E3CE /* Assets.xcassets in Resources */,
+				2E03A016F2F7346187F64265 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -223,7 +245,9 @@
 				EB1C5A0D24E40C1D7BCDE94C /* HandycamScanner.swift in Sources */,
 				2374F5F4DD3923C9E004773B /* ImportHistoryStore.swift in Sources */,
 				290D3FE6F0A1F9F28CFACAC7 /* ImportViewModel.swift in Sources */,
+				428511103B51A5A812EA24F6 /* InteractiveHandycamHero.swift in Sources */,
 				57657A4BE94C842DC74BC67F /* LiquidGlassHelpers.swift in Sources */,
+				B081BB43E1E0214DEBB16246 /* Localization.swift in Sources */,
 				868B781D094980DE5924A76A /* MediaEngine.swift in Sources */,
 				C66BD3BB9ED5DD6E35B6A5D8 /* MediaModels.swift in Sources */,
 				7C581B3455BBF2BDB2923B4E /* MediaPreviewSheet.swift in Sources */,
@@ -234,6 +258,23 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXVariantGroup section */
+		DDB602EED5FCF347D712FBEE /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				78C97EBCF9F85A38A6CA20AA /* de */,
+				557F9298B00B51241FBA7748 /* en */,
+				5E2A5F28F00102D40317A61C /* es */,
+				D5E6D275D55EB2DF5A3BE2CB /* fr */,
+				1D6F8B14E5D4CCEF9101AE06 /* it */,
+				42210A440C07CDD44341EC01 /* ja */,
+				2544BB7E9D1E4CFF6FA13042 /* pt */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		1DF4D9D76BFAA361CEFDF75A /* Release */ = {

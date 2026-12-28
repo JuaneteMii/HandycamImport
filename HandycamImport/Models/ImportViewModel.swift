@@ -279,7 +279,7 @@ final class ImportViewModel {
             startBackgroundVideoProbing()
         } catch {
             isScanning = false
-            scanError = "No se pudo leer la cámara USB: \(error.localizedDescription)"
+            scanError = error.localizedDescription
         }
     }
 
@@ -387,7 +387,7 @@ final class ImportViewModel {
         importCurrentIndex = 0
         importCurrentItemProgress = 0
         importCurrentFileName = ""
-        importPhaseText = "Preparando importación…"
+        importPhaseText = L10n.tr("progress.preparing")
         let currentSettings = settings
 
         importTask = Task { [weak self] in
@@ -418,8 +418,8 @@ final class ImportViewModel {
                     self.importCurrentFileName = item.fileName
                     self.importCurrentItemProgress = 0
                     self.importPhaseText = item.kind == .video && item.needsConversion
-                        ? "Convirtiendo \(item.formatBadge) a H.264…"
-                        : "Preparando \(item.kind.displayName.lowercased())…"
+                        ? L10n.tr("progress.converting", item.formatBadge)
+                        : L10n.tr("progress.preparing_item", item.kind.displayName.lowercased())
                 }
 
                 var temporaryURL: URL?
@@ -448,7 +448,7 @@ final class ImportViewModel {
                     if Task.isCancelled { break }
 
                     await MainActor.run {
-                        self.importPhaseText = "Guardando en Fotos…"
+                        self.importPhaseText = L10n.tr("progress.saving")
                         self.importCurrentItemProgress = 0.95
                     }
 
@@ -510,23 +510,23 @@ final class ImportViewModel {
 
     private static func formatDayTitle(_ date: Date) -> String {
         let cal = Calendar.current
-        if cal.isDateInToday(date) { return "Hoy" }
-        if cal.isDateInYesterday(date) { return "Ayer" }
+        if cal.isDateInToday(date) { return L10n.tr("day.today") }
+        if cal.isDateInYesterday(date) { return L10n.tr("day.yesterday") }
 
         let df = DateFormatter()
-        df.locale = Locale(identifier: "es_ES")
+        df.locale = Locale.current
         let sameYear = cal.component(.year, from: date) == cal.component(.year, from: Date())
-        df.dateFormat = sameYear ? "d 'de' MMMM" : "d 'de' MMMM 'de' yyyy"
+        df.setLocalizedDateFormatFromTemplate(sameYear ? "MMMMd" : "yMMMMd")
         return df.string(from: date)
     }
 
     private static func formatCountSubtitle(videos: Int, photos: Int) -> String {
         var parts: [String] = []
         if videos > 0 {
-            parts.append(videos == 1 ? "1 vídeo" : "\(videos) vídeos")
+            parts.append(videos == 1 ? L10n.tr("count.video.one") : L10n.tr("count.video.many", videos))
         }
         if photos > 0 {
-            parts.append(photos == 1 ? "1 foto" : "\(photos) fotos")
+            parts.append(photos == 1 ? L10n.tr("count.photo.one") : L10n.tr("count.photo.many", photos))
         }
         return parts.joined(separator: " · ")
     }

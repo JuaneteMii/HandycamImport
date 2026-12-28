@@ -37,15 +37,15 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0.9</string>
+	<string>1.1.0</string>
 	<key>CFBundleVersion</key>
-	<string>10</string>
+	<string>11</string>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Handycam guarda los vídeos convertidos y las fotos de tu cámara en la app Fotos conservando su fecha original.</string>
+	<string>Handycam saves converted videos and photos from your camcorder to Apple Photos preserving their original recording date.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Handycam necesita acceso a tu fototeca para guardar los vídeos y fotos importados desde tu cámara USB.</string>
+	<string>Handycam needs access to your photo library to save videos and photos imported from your USB camcorder.</string>
 	<key>UIDesignRequiresCompatibility</key>
 	<false/>
 	<key>UIFileSharingEnabled</key>

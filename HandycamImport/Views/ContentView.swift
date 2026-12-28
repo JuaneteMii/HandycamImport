@@ -24,7 +24,7 @@ struct ContentView: View {
                         .transition(.opacity.combined(with: .scale(scale: 0.96)))
                 }
             }
-            .navigationTitle(viewModel.hasActiveSource ? viewModel.volumeName : "Handycam")
+            .navigationTitle(viewModel.hasActiveSource ? viewModel.volumeName : L10n.tr("app.title"))
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 if viewModel.hasActiveSource {
@@ -36,9 +36,9 @@ struct ContentView: View {
                         } label: {
                             Image(systemName: viewModel.settings.sortNewestFirst ? "arrow.down.circle" : "arrow.up.circle")
                         }
-                        .accessibilityLabel("Cambiar orden por fecha")
+                        .accessibilityLabel(L10n.tr("toolbar.sort_accessibility"))
 
-                        Button(viewModel.isSelecting ? "Cancelar" : "Seleccionar") {
+                        Button(viewModel.isSelecting ? L10n.tr("toolbar.cancel") : L10n.tr("toolbar.select")) {
                             viewModel.toggleSelectionMode()
                         }
                         .fontWeight(viewModel.isSelecting ? .semibold : .regular)
@@ -47,31 +47,31 @@ struct ContentView: View {
                             Button {
                                 viewModel.openFolderPicker()
                             } label: {
-                                Label("Cambiar cámara o carpeta", systemImage: "externaldrive.badge.plus")
+                                Label(L10n.tr("menu.change_folder"), systemImage: "externaldrive.badge.plus")
                             }
 
                             Button {
                                 viewModel.openLocalDocumentsFolder()
                             } label: {
-                                Label("Abrir carpeta «En mi iPhone → Handycam»", systemImage: "iphone.and.arrow.forward")
+                                Label(L10n.tr("menu.local_folder"), systemImage: "iphone.and.arrow.forward")
                             }
 
                             Button {
                                 viewModel.openFilePicker()
                             } label: {
-                                Label("Elegir vídeos o fotos sueltos", systemImage: "doc.badge.plus")
+                                Label(L10n.tr("menu.pick_files"), systemImage: "doc.badge.plus")
                             }
 
                             Button {
                                 Task { await viewModel.rescanCurrentFolder() }
                             } label: {
-                                Label("Volver a escanear", systemImage: "arrow.clockwise")
+                                Label(L10n.tr("menu.rescan"), systemImage: "arrow.clockwise")
                             }
 
                             Button {
                                 viewModel.showSettings = true
                             } label: {
-                                Label("Ajustes de conversión", systemImage: "slider.horizontal.3")
+                                Label(L10n.tr("menu.settings"), systemImage: "slider.horizontal.3")
                             }
 
                             Divider()
@@ -79,7 +79,7 @@ struct ContentView: View {
                             Button(role: .destructive) {
                                 withAnimation { viewModel.disconnectFolder() }
                             } label: {
-                                Label("Desconectar cámara", systemImage: "eject")
+                                Label(L10n.tr("menu.disconnect"), systemImage: "eject")
                             }
                         } label: {
                             Image(systemName: "ellipsis.circle")
@@ -99,11 +99,11 @@ struct ContentView: View {
         .onOpenURL { url in
             viewModel.handleIncomingURL(url)
         }
-        .alert("No se pudo abrir", isPresented: Binding(
+        .alert(L10n.tr("error.open_title"), isPresented: Binding(
             get: { viewModel.pickerErrorMessage != nil },
             set: { if !$0 { viewModel.pickerErrorMessage = nil } }
         )) {
-            Button("Aceptar", role: .cancel) {}
+            Button(L10n.tr("alert.ok"), role: .cancel) {}
         } message: {
             Text(viewModel.pickerErrorMessage ?? "")
         }
@@ -121,13 +121,13 @@ struct ContentView: View {
         }
         .alert(item: $viewModel.importSummary) { summary in
             let title = summary.failedCount == 0
-                ? "Importación completada"
-                : "Importación finalizada con avisos"
+                ? L10n.tr("alert.done.title")
+                : L10n.tr("alert.warn.title")
             var msg = summary.importedCount == 1
-                ? "Se ha guardado 1 elemento en tu app Fotos con su fecha original."
-                : "Se han guardado \(summary.importedCount) elementos en tu app Fotos con sus fechas originales."
+                ? L10n.tr("alert.saved.one")
+                : L10n.tr("alert.saved.many", summary.importedCount)
             if summary.failedCount > 0 {
-                msg += "\n\nNo se pudieron importar \(summary.failedCount)."
+                msg += "\n\n" + L10n.tr("alert.failed.count", summary.failedCount)
                 if let err = summary.lastError {
                     msg += "\n\(err)"
                 }
@@ -135,7 +135,7 @@ struct ContentView: View {
             return Alert(
                 title: Text(title),
                 message: Text(msg),
-                dismissButton: .default(Text("Aceptar"))
+                dismissButton: .default(Text(L10n.tr("alert.ok")))
             )
         }
     }
@@ -144,33 +144,15 @@ struct ContentView: View {
 
     private var welcomeEmptyState: some View {
         ScrollView {
-            VStack(spacing: 26) {
-                // Hero Sony Handycam DCR-SX30
-                ZStack {
-                    Circle()
-                        .fill(
-                            LinearGradient(
-                                colors: [Color.accentColor.opacity(0.24), Color.indigo.opacity(0.14)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .frame(width: 170, height: 170)
-                        .blur(radius: 26)
-
-                    Image("HandycamHero")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: 156)
-                        .shadow(color: .black.opacity(0.18), radius: 14, y: 8)
-                }
-                .padding(.top, 12)
+            VStack(spacing: 22) {
+                // Interactive 3D Sony Handycam DCR-SX30 (drag to spin, tap 3x for retro REC easter egg!)
+                InteractiveHandycamHero()
 
                 VStack(spacing: 8) {
-                    Text("Importa tu Handycam")
+                    Text(L10n.tr("welcome.title"))
                         .font(.title2.weight(.bold))
 
-                    Text("Conecta tu videocámara Sony Handycam por USB, explora tus vídeos y fotos por fecha y guárdalos convertidos en la app Fotos.")
+                    Text(L10n.tr("welcome.subtitle"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -181,20 +163,20 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     stepRow(
                         icon: "cable.connector",
-                        title: "1. Conecta la cámara por USB",
-                        subtitle: "Usa un cable USB-C o adaptador Lightning y pon la Handycam en modo «USB Connect»."
+                        title: L10n.tr("step1.title"),
+                        subtitle: L10n.tr("step1.subtitle")
                     )
                     Divider()
                     stepRow(
                         icon: "folder.badge.plus",
-                        title: "2. Selecciona el volumen de la cámara",
-                        subtitle: "En el selector de Archivos, elige tu cámara (por ejemplo «NO NAME») y pulsa Abrir."
+                        title: L10n.tr("step2.title"),
+                        subtitle: L10n.tr("step2.subtitle")
                     )
                     Divider()
                     stepRow(
                         icon: "sparkles.tv",
-                        title: "3. Conversión automática a iOS",
-                        subtitle: "Convierte MPEG-2 (.MPG), .MOD y AVCHD (.MTS) a H.264 desentrelazado conservando cada fecha."
+                        title: L10n.tr("step3.title"),
+                        subtitle: L10n.tr("step3.subtitle")
                     )
                 }
                 .padding(18)
@@ -207,7 +189,7 @@ struct ContentView: View {
                         Button {
                             viewModel.openFilePicker()
                         } label: {
-                            Label("Elegir varios vídeos y fotos", systemImage: "photo.on.rectangle.angled")
+                            Label(L10n.tr("btn.pick_multiple"), systemImage: "photo.on.rectangle.angled")
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 8)
@@ -218,7 +200,7 @@ struct ContentView: View {
                         Button {
                             viewModel.openSingleFilePicker()
                         } label: {
-                            Label("Tocar un archivo (sin botón Abrir)", systemImage: "hand.tap.fill")
+                            Label(L10n.tr("btn.pick_single"), systemImage: "hand.tap.fill")
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
@@ -229,7 +211,7 @@ struct ContentView: View {
                         Button {
                             viewModel.openFolderPicker()
                         } label: {
-                            Label("Abrir carpeta USB completa", systemImage: "externaldrive.connected.to.line.below")
+                            Label(L10n.tr("btn.pick_folder"), systemImage: "externaldrive.connected.to.line.below")
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
@@ -240,7 +222,7 @@ struct ContentView: View {
                         Button {
                             viewModel.openLocalDocumentsFolder()
                         } label: {
-                            Label("Leer carpeta «En mi iPhone → Handycam»", systemImage: "folder.fill")
+                            Label(L10n.tr("btn.open_local"), systemImage: "folder.fill")
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
@@ -252,7 +234,7 @@ struct ContentView: View {
                             Button {
                                 viewModel.reconnectLastFolder()
                             } label: {
-                                Label("Reconectar última cámara", systemImage: "arrow.clockwise")
+                                Label(L10n.tr("btn.reconnect"), systemImage: "arrow.clockwise")
                                     .font(.subheadline.weight(.semibold))
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 6)
@@ -266,14 +248,7 @@ struct ContentView: View {
             }
             .padding(.bottom, 32)
         }
-        .background(
-            LinearGradient(
-                colors: [Color.accentColor.opacity(0.08), Color(.systemBackground), Color(.systemBackground)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
-        )
+        .background(Color(.systemBackground).ignoresSafeArea())
     }
 
     private func stepRow(icon: String, title: String, subtitle: String) -> some View {
@@ -299,14 +274,13 @@ struct ContentView: View {
     private var cameraLibraryView: some View {
         ScrollView {
             VStack(spacing: 12) {
-                // Camera summary & filter pills
                 headerControls
 
                 if viewModel.isScanning {
                     VStack(spacing: 12) {
                         ProgressView()
                             .controlSize(.large)
-                        Text("Buscando vídeos y fotos en la cámara…")
+                        Text(L10n.tr("status.scanning"))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -314,19 +288,19 @@ struct ContentView: View {
                     .padding(.vertical, 64)
                 } else if let error = viewModel.scanError {
                     ContentUnavailableView(
-                        "Error al leer la cámara",
+                        L10n.tr("error.scan_title"),
                         systemImage: "exclamationmark.triangle",
                         description: Text(error)
                     )
                     .padding(.top, 40)
                 } else if viewModel.daySections.isEmpty {
                     ContentUnavailableView(
-                        viewModel.items.isEmpty ? "No se encontraron archivos" : "Sin resultados en este filtro",
+                        viewModel.items.isEmpty ? L10n.tr("empty.no_files.title") : L10n.tr("empty.no_filter.title"),
                         systemImage: "photo.on.rectangle.angled",
                         description: Text(
                             viewModel.items.isEmpty
-                            ? "Asegúrate de seleccionar la raíz de tu cámara USB (donde están MP_ROOT o DCIM)."
-                            : "Prueba a cambiar el filtro superior a «Todos»."
+                            ? L10n.tr("empty.no_files.desc")
+                            : L10n.tr("empty.no_filter.desc")
                         )
                     )
                     .padding(.top, 40)
@@ -352,14 +326,13 @@ struct ContentView: View {
 
     private var headerControls: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // Status summary pill
             HStack(spacing: 8) {
                 Image(systemName: "externaldrive.fill.badge.checkmark")
                     .foregroundStyle(Color.accentColor)
-                Text(viewModel.cameraHint ?? "Volumen USB conectado")
+                Text(viewModel.cameraHint ?? L10n.tr("status.usb_connected"))
                     .font(.caption.weight(.semibold))
                 Spacer()
-                Text("\(viewModel.videoCount) vídeos · \(viewModel.photoCount) fotos")
+                Text(L10n.tr("status.counts", viewModel.videoCount, viewModel.photoCount))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -368,7 +341,6 @@ struct ContentView: View {
             .handycamGlassCapsule()
             .padding(.horizontal, 16)
 
-            // Liquid Glass Filter Bar
             ScrollView(.horizontal, showsIndicators: false) {
                 HandycamGlassContainer(spacing: 8) {
                     HStack(spacing: 8) {
@@ -379,7 +351,7 @@ struct ContentView: View {
                                     viewModel.activeFilter = filter
                                 }
                             } label: {
-                                Label(filter.rawValue, systemImage: filter.systemImage)
+                                Label(filter.localizedTitle, systemImage: filter.systemImage)
                                     .font(.subheadline.weight(isActive ? .semibold : .medium))
                                     .foregroundStyle(isActive ? Color.white : Color.primary)
                                     .padding(.horizontal, 14)
@@ -417,7 +389,7 @@ struct ContentView: View {
                 Button {
                     viewModel.toggleDaySelection(section)
                 } label: {
-                    Text(viewModel.isDayFullySelected(section) ? "Deseleccionar" : "Seleccionar")
+                    Text(viewModel.isDayFullySelected(section) ? L10n.tr("day.deselect") : L10n.tr("day.select"))
                         .font(.subheadline.weight(.medium))
                 }
             }
@@ -445,13 +417,13 @@ struct ContentView: View {
                         Button {
                             viewModel.previewItem = item
                         } label: {
-                            Label("Vista previa", systemImage: "eye")
+                            Label(L10n.tr("context.preview"), systemImage: "eye")
                         }
 
                         Button {
                             viewModel.importSingleItem(item)
                         } label: {
-                            Label("Importar a Fotos", systemImage: "square.and.arrow.down")
+                            Label(L10n.tr("context.import_photos"), systemImage: "square.and.arrow.down")
                         }
 
                         Button {
@@ -461,7 +433,7 @@ struct ContentView: View {
                             viewModel.toggleSelection(for: item)
                         } label: {
                             Label(
-                                isSelected ? "Quitar de selección" : "Seleccionar",
+                                isSelected ? L10n.tr("context.remove_selection") : L10n.tr("context.select"),
                                 systemImage: isSelected ? "checkmark.circle.badge.xmark" : "checkmark.circle"
                             )
                         }
@@ -484,7 +456,7 @@ struct ContentView: View {
                             viewModel.selectAllVisible()
                         }
                     } label: {
-                        Text(viewModel.selectedIDs.count == viewModel.filteredItems.count ? "Ninguno" : "Todos")
+                        Text(viewModel.selectedIDs.count == viewModel.filteredItems.count ? L10n.tr("dock.none") : L10n.tr("dock.all"))
                             .font(.subheadline.weight(.semibold))
                     }
                     .handycamGlassButton()
@@ -496,8 +468,8 @@ struct ContentView: View {
                     } label: {
                         Label(
                             viewModel.selectedIDs.isEmpty
-                                ? "Selecciona elementos"
-                                : "Importar (\(viewModel.selectedIDs.count))",
+                                ? L10n.tr("dock.select_items")
+                                : L10n.tr("dock.import_count", viewModel.selectedIDs.count),
                             systemImage: "square.and.arrow.down.fill"
                         )
                         .font(.subheadline.weight(.semibold))
@@ -507,11 +479,15 @@ struct ContentView: View {
                 } else {
                     let newCount = viewModel.unimportedItems.count
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(newCount == 0 ? "Todo importado" : "\(newCount) nuevos por importar")
+                        Text(newCount == 0 ? L10n.tr("dock.all_imported") : L10n.tr("dock.new_count", newCount))
                             .font(.subheadline.weight(.semibold))
-                        Text(viewModel.settings.saveToHandycamAlbum ? "Álbum «\(viewModel.settings.albumName)»" : "Fototeca principal")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+                        Text(
+                            viewModel.settings.saveToHandycamAlbum
+                                ? L10n.tr("dock.album_format", viewModel.settings.albumName)
+                                : L10n.tr("dock.main_library")
+                        )
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
                     }
 
                     Spacer()
@@ -520,7 +496,7 @@ struct ContentView: View {
                         viewModel.importAllUnimported()
                     } label: {
                         Label(
-                            newCount > 0 ? "Importar nuevos" : "Al día",
+                            newCount > 0 ? L10n.tr("dock.import_new") : L10n.tr("dock.up_to_date"),
                             systemImage: newCount > 0 ? "square.and.arrow.down.fill" : "checkmark.circle.fill"
                         )
                         .font(.subheadline.weight(.semibold))
@@ -550,7 +526,7 @@ struct ContentView: View {
                         .font(.title2)
                         .foregroundStyle(Color.accentColor)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Importando \(viewModel.importCurrentIndex) de \(viewModel.importTotalCount)")
+                        Text(L10n.tr("progress.importing", viewModel.importCurrentIndex, viewModel.importTotalCount))
                             .font(.headline)
                         Text(viewModel.importCurrentFileName)
                             .font(.caption)
@@ -579,7 +555,7 @@ struct ContentView: View {
                 Button(role: .cancel) {
                     viewModel.cancelImport()
                 } label: {
-                    Text("Cancelar importación")
+                    Text(L10n.tr("progress.cancel"))
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity)
                 }

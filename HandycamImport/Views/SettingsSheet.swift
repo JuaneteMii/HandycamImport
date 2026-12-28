@@ -10,25 +10,25 @@ struct SettingsSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle("Desentrelazar vídeos (yadif)", isOn: $viewModel.settings.deinterlace)
-                    Toggle("Corregir proporción 16:9 / 4:3", isOn: $viewModel.settings.fixAnamorphicAspect)
+                    Toggle(L10n.tr("settings.deinterlace"), isOn: $viewModel.settings.deinterlace)
+                    Toggle(L10n.tr("settings.aspect"), isOn: $viewModel.settings.fixAnamorphicAspect)
 
-                    Picker("Calidad de conversión", selection: $viewModel.settings.quality) {
+                    Picker(L10n.tr("settings.quality"), selection: $viewModel.settings.quality) {
                         ForEach(VideoQualityPreset.allCases) { preset in
-                            Text(preset.rawValue).tag(preset)
+                            Text(preset.localizedTitle).tag(preset)
                         }
                     }
                 } header: {
-                    Text("Conversión de vídeo Handycam")
+                    Text(L10n.tr("settings.section.video"))
                 } footer: {
-                    Text("\(viewModel.settings.quality.descriptionText). El desentrelazado y la corrección de aspecto son recomendables para cámaras Sony DCR-SX / SR en MPEG-2 (576i/480i).")
+                    Text(L10n.tr("settings.video_footer", viewModel.settings.quality.descriptionText))
                 }
 
                 Section {
-                    Toggle("Guardar en un álbum de Fotos", isOn: $viewModel.settings.saveToHandycamAlbum)
+                    Toggle(L10n.tr("settings.save_album"), isOn: $viewModel.settings.saveToHandycamAlbum)
                     if viewModel.settings.saveToHandycamAlbum {
                         HStack {
-                            Text("Nombre del álbum")
+                            Text(L10n.tr("settings.album_name"))
                             Spacer()
                             TextField("Handycam", text: $viewModel.settings.albumName)
                                 .multilineTextAlignment(.trailing)
@@ -36,9 +36,9 @@ struct SettingsSheet: View {
                         }
                     }
                 } header: {
-                    Text("App Fotos")
+                    Text(L10n.tr("settings.section.photos"))
                 } footer: {
-                    Text("Todos los vídeos y fotos conservan su fecha original de grabación al importarse.")
+                    Text(L10n.tr("settings.photos_footer"))
                 }
 
                 Section {
@@ -49,7 +49,7 @@ struct SettingsSheet: View {
                         }
                     } label: {
                         HStack {
-                            Label("Limpiar caché de vistas previas", systemImage: "trash")
+                            Label(L10n.tr("settings.clear_cache"), systemImage: "trash")
                             Spacer()
                             if cacheCleared {
                                 Image(systemName: "checkmark")
@@ -61,40 +61,40 @@ struct SettingsSheet: View {
                     Button(role: .destructive) {
                         showResetConfirm = true
                     } label: {
-                        Label("Restablecer historial de importados", systemImage: "arrow.counterclockwise")
+                        Label(L10n.tr("settings.reset_history"), systemImage: "arrow.counterclockwise")
                     }
                 } header: {
-                    Text("Almacenamiento e historial")
+                    Text(L10n.tr("settings.section.storage"))
                 } footer: {
-                    Text("Restablecer el historial solo quita las marcas verdes de «Importado»; no borra nada de Fotos ni de tu cámara.")
+                    Text(L10n.tr("settings.storage_footer"))
                 }
 
-                Section("Formatos compatibles") {
-                    LabeledContent("Vídeos antiguos", value: "MPG, MPEG, MOD, TOD, MTS, M2TS, AVI, DV, VOB")
-                    LabeledContent("Vídeos nativos", value: "MP4, MOV, M4V")
-                    LabeledContent("Fotos", value: "JPG, HEIC, PNG, TIFF")
-                    LabeledContent("Salida iOS", value: "H.264 (VideoToolbox) + AAC")
+                Section(L10n.tr("settings.section.formats")) {
+                    LabeledContent(L10n.tr("settings.legacy_videos"), value: "MPG, MPEG, MOD, TOD, MTS, M2TS, AVI, DV, VOB")
+                    LabeledContent(L10n.tr("settings.native_videos"), value: "MP4, MOV, M4V")
+                    LabeledContent(L10n.tr("settings.photos"), value: "JPG, HEIC, PNG, TIFF")
+                    LabeledContent(L10n.tr("settings.ios_output"), value: "H.264 (VideoToolbox) + AAC")
                 }
             }
-            .navigationTitle("Ajustes")
+            .navigationTitle(L10n.tr("settings.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Listo") {
+                    Button(L10n.tr("settings.done")) {
                         dismiss()
                     }
                     .fontWeight(.semibold)
                 }
             }
             .confirmationDialog(
-                "¿Restablecer marcas de importados?",
+                L10n.tr("settings.reset_confirm"),
                 isPresented: $showResetConfirm,
                 titleVisibility: .visible
             ) {
-                Button("Restablecer", role: .destructive) {
+                Button(L10n.tr("settings.reset_action"), role: .destructive) {
                     viewModel.resetImportHistory()
                 }
-                Button("Cancelar", role: .cancel) {}
+                Button(L10n.tr("toolbar.cancel"), role: .cancel) {}
             }
         }
     }

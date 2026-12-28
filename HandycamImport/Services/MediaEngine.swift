@@ -18,9 +18,9 @@ enum MediaEngineError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .conversionFailed(let msg): return "Error al convertir el vídeo: \(msg)"
-        case .cancelled: return "Conversión cancelada"
-        case .outputMissing: return "No se generó el archivo convertido"
+        case .conversionFailed(let msg): return L10n.tr("error.conversion_failed", msg)
+        case .cancelled: return L10n.tr("error.cancelled")
+        case .outputMissing: return L10n.tr("error.output_missing")
         }
     }
 }
@@ -110,11 +110,10 @@ actor MediaEngine {
                 if let native = await generateNativeVideoThumbnail(url: item.url) {
                     generated = native
                 } else {
-                    generated = generateFFmpegThumbnailSync(url: item.url, outputURL: diskURL)
+                    generated = await generateFFmpegThumbnail(url: item.url, outputURL: diskURL)
                 }
             } else {
-                // Serialized on actor to avoid spawning 30 concurrent FFmpeg processes at once
-                generated = generateFFmpegThumbnailSync(url: item.url, outputURL: diskURL)
+                generated = await generateFFmpegThumbnail(url: item.url, outputURL: diskURL)
             }
         }
 
@@ -160,55 +159,69 @@ actor MediaEngine {
         }
     }
 
-    /// Uses explicit argument arrays and handles FFmpeg 5.1's mjpeg `yuv420p` strictness
-    /// (`format=yuvj420p` + `-strict -1`) with PNG and uncompressed BMP fallbacks so
-    /// legacy MPEG-2 / AVCHD / MOD video thumbnails always generate reliably.
-    private func generateFFmpegThumbnailSync(url: URL, outputURL: URL) -> UIImage? {
-        let baseTemp = thumbDir.appendingPathComponent("tmp_\(UUID().uuidString)")
-        let pngURL = baseTemp.appendingPathExtension("png")
-        let bmpURL = baseTemp.appendingPathExtension("bmp")
+    /// Extracts a thumbnail from legacy camcorder video (.MPG, .MOD, .MTS, .AVI, etc.).
+    /// Because ffmpeg-kit-spm `min` disables the `image2` muxer while keeping `mp4` +
+    /// `h264_videotoolbox`, we encode a single hardware frame into a tiny temporary `.mp4`
+    /// (~15 KB, ~30 ms) and decode it natively with `AVAssetImageGenerator`.
+    private func generateFFmpegThumbnail(url: URL, outputURL: URL) async -> UIImage? {
+        let tempMP4 = thumbDir.appendingPathComponent("thumb_\(UUID().uuidString).mp4")
+        defer { try? FileManager.default.removeItem(at: tempMP4) }
 
-        defer {
-            try? FileManager.default.removeItem(at: pngURL)
-            try? FileManager.default.removeItem(at: bmpURL)
-        }
-
-        let attempts: [(args: [String], out: URL)] = [
-            // Attempt 1: 0.2s in, JPEG with explicit yuvj420p + -strict -1 (fixes FFmpeg 5.1 mjpeg error)
-            (
-                ["-y", "-i", url.path, "-ss", "0.2", "-frames:v", "1", "-vf", "scale=420:-2,format=yuvj420p", "-strict", "-1", "-q:v", "5", outputURL.path],
-                outputURL
-            ),
-            // Attempt 2: frame 0 JPEG with yuvj420p + -strict -1
-            (
-                ["-y", "-i", url.path, "-frames:v", "1", "-vf", "scale=420:-2,format=yuvj420p", "-strict", "-1", "-q:v", "5", outputURL.path],
-                outputURL
-            ),
-            // Attempt 3: frame 0 PNG (avoids mjpeg completely)
-            (
-                ["-y", "-i", url.path, "-frames:v", "1", "-vf", "scale=420:-2", "-f", "image2", "-c:v", "png", pngURL.path],
-                pngURL
-            ),
-            // Attempt 4: frame 0 raw BMP (zero external codec dependencies, natively read by UIImage)
-            (
-                ["-y", "-i", url.path, "-frames:v", "1", "-vf", "scale=420:-2", "-f", "image2", "-c:v", "bmp", bmpURL.path],
-                bmpURL
-            )
+        let attempts: [[String]] = [
+            // Attempt 1: 0.2s in, scaled cleanly to 420px wide, 1 frame -> hardware H.264 MP4
+            [
+                "-y", "-i", url.path,
+                "-ss", "0.2", "-frames:v", "1", "-an",
+                "-vf", "scale=420:-2",
+                "-c:v", "h264_videotoolbox", "-allow_sw", "1", "-pix_fmt", "yuv420p",
+                "-f", "mp4", tempMP4.path
+            ],
+            // Attempt 2: immediate frame 0 (for very short clips or unindexed MPEG-2 streams)
+            [
+                "-y", "-i", url.path,
+                "-frames:v", "1", "-an",
+                "-vf", "scale=420:-2",
+                "-c:v", "h264_videotoolbox", "-allow_sw", "1", "-pix_fmt", "yuv420p",
+                "-f", "mp4", tempMP4.path
+            ],
+            // Attempt 3: frame 0 with mpeg4 software encoder fallback
+            [
+                "-y", "-i", url.path,
+                "-frames:v", "1", "-an",
+                "-vf", "scale=420:-2",
+                "-c:v", "mpeg4", "-pix_fmt", "yuv420p",
+                "-f", "mp4", tempMP4.path
+            ]
         ]
 
-        for attempt in attempts {
-            try? FileManager.default.removeItem(at: attempt.out)
-            let session = FFmpegKit.execute(withArguments: attempt.args)
+        for args in attempts {
+            try? FileManager.default.removeItem(at: tempMP4)
+            let session = FFmpegKit.execute(withArguments: args)
             if ReturnCode.isSuccess(session?.getReturnCode()),
-               let data = try? Data(contentsOf: attempt.out),
-               let img = UIImage(data: data) {
-                if attempt.out != outputURL, let jpeg = img.jpegData(compressionQuality: 0.78) {
+               FileManager.default.fileExists(atPath: tempMP4.path),
+               let img = await extractFirstFrame(from: tempMP4) {
+                if let jpeg = img.jpegData(compressionQuality: 0.78) {
                     try? jpeg.write(to: outputURL)
                 }
                 return img
             }
         }
         return nil
+    }
+
+    private func extractFirstFrame(from mp4URL: URL) async -> UIImage? {
+        let asset = AVURLAsset(url: mp4URL)
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        generator.requestedTimeToleranceBefore = .positiveInfinity
+        generator.requestedTimeToleranceAfter = .positiveInfinity
+        generator.maximumSize = CGSize(width: 480, height: 480)
+        do {
+            let (cgImage, _) = try await generator.image(at: .zero)
+            return UIImage(cgImage: cgImage)
+        } catch {
+            return nil
+        }
     }
 
     // MARK: - Preview Proxy for Legacy Video

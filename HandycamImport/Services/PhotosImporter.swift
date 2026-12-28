@@ -8,9 +8,9 @@ enum PhotosImportError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .permissionDenied:
-            return "Permiso denegado. Activa el acceso a Fotos en Ajustes > Handycam."
+            return L10n.tr("error.photos_denied")
         case .saveFailed(let msg):
-            return "No se pudo guardar en Fotos: \(msg)"
+            return msg
         }
     }
 }

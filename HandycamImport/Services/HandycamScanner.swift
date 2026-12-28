@@ -97,16 +97,16 @@ final class HandycamScanner: Sendable {
 
             let hint: String?
             if sawMPRoot || sawMSDCF {
-                hint = "Sony Handycam detectada"
+                hint = L10n.tr("status.sony_detected")
             } else if sawAVCHD {
-                hint = "Cámara AVCHD detectada"
+                hint = L10n.tr("status.avchd_detected")
             } else if sawSDVideo {
-                hint = "Videocámara SD detectada"
+                hint = L10n.tr("status.sd_detected")
             } else {
                 hint = nil
             }
 
-            let volumeName = rootURL.lastPathComponent.isEmpty ? "Cámara USB" : rootURL.lastPathComponent
+            let volumeName = rootURL.lastPathComponent.isEmpty ? L10n.tr("app.title") : rootURL.lastPathComponent
             return ScanResult(volumeName: volumeName, detectedCameraHint: hint, items: items)
         }.value
     }
@@ -155,8 +155,8 @@ final class HandycamScanner: Sendable {
                 ))
             }
 
-            let folderName = urls.first?.deletingLastPathComponent().lastPathComponent ?? "Archivos seleccionados"
-            return ScanResult(volumeName: folderName, detectedCameraHint: "Archivos seleccionados", items: items)
+            let folderName = urls.first?.deletingLastPathComponent().lastPathComponent ?? L10n.tr("status.files_selected")
+            return ScanResult(volumeName: folderName, detectedCameraHint: L10n.tr("status.files_selected"), items: items)
         }.value
     }
 

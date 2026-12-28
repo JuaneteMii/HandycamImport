@@ -101,7 +101,7 @@ struct MediaPreviewSheet: View {
                     }
                 }
         } else {
-            ProgressView("Cargando foto…")
+            ProgressView(L10n.tr("preview.loading_photo"))
                 .tint(.white)
                 .foregroundStyle(.white)
         }
@@ -118,7 +118,7 @@ struct MediaPreviewSheet: View {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.largeTitle)
                     .foregroundStyle(.yellow)
-                Text("No se pudo reproducir la vista previa")
+                Text(L10n.tr("preview.error_title"))
                     .font(.headline)
                     .foregroundStyle(.white)
                 Text(previewError)
@@ -135,11 +135,11 @@ struct MediaPreviewSheet: View {
                     .tint(.white)
 
                 VStack(spacing: 4) {
-                    Text(item.needsConversion ? "Preparando vista previa \(item.formatBadge)…" : "Cargando vídeo…")
+                    Text(item.needsConversion ? L10n.tr("preview.preparing_legacy", item.formatBadge) : L10n.tr("preview.loading_video"))
                         .font(.headline)
                         .foregroundStyle(.white)
                     if item.needsConversion {
-                        Text("Convirtiendo con aceleración de hardware para reproducirlo en iOS")
+                        Text(L10n.tr("preview.hw_subtitle"))
                             .font(.caption)
                             .foregroundStyle(.white.opacity(0.72))
                             .multilineTextAlignment(.center)
@@ -183,7 +183,7 @@ struct MediaPreviewSheet: View {
                 Spacer()
 
                 if isImported {
-                    Label("Importado", systemImage: "checkmark.circle.fill")
+                    Label(L10n.tr("preview.imported"), systemImage: "checkmark.circle.fill")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.green)
                         .padding(.horizontal, 14)
@@ -194,7 +194,7 @@ struct MediaPreviewSheet: View {
                         dismiss()
                         onImport()
                     } label: {
-                        Label("Importar", systemImage: "square.and.arrow.down")
+                        Label(L10n.tr("preview.import"), systemImage: "square.and.arrow.down")
                             .font(.subheadline.weight(.semibold))
                     }
                     .handycamProminentGlassButton()
@@ -236,7 +236,7 @@ struct MediaPreviewSheet: View {
 
     private func formattedFullDate(_ date: Date) -> String {
         let df = DateFormatter()
-        df.locale = Locale(identifier: "es_ES")
+        df.locale = Locale.current
         df.dateStyle = .medium
         df.timeStyle = .short
         return df.string(from: date)
