@@ -155,7 +155,9 @@ final class HandycamScanner: Sendable {
                 ))
             }
 
-            let folderName = urls.first?.deletingLastPathComponent().lastPathComponent ?? L10n.tr("status.files_selected")
+            let rawFolder = urls.first?.deletingLastPathComponent().lastPathComponent ?? ""
+            let isStagedUUID = UUID(uuidString: rawFolder) != nil || rawFolder.isEmpty
+            let folderName = isStagedUUID ? L10n.tr("app.title") : rawFolder
             return ScanResult(volumeName: folderName, detectedCameraHint: L10n.tr("status.files_selected"), items: items)
         }.value
     }
