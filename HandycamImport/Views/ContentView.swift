@@ -145,27 +145,26 @@ struct ContentView: View {
     private var welcomeEmptyState: some View {
         ScrollView {
             VStack(spacing: 26) {
-                // Hero Glass Emblem
+                // Hero Sony Handycam DCR-SX30
                 ZStack {
                     Circle()
                         .fill(
                             LinearGradient(
-                                colors: [Color.accentColor.opacity(0.28), Color.indigo.opacity(0.16)],
+                                colors: [Color.accentColor.opacity(0.24), Color.indigo.opacity(0.14)],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )
                         )
-                        .frame(width: 118, height: 118)
-                        .blur(radius: 14)
+                        .frame(width: 170, height: 170)
+                        .blur(radius: 26)
 
-                    Image(systemName: "video.badge.waveform.fill")
-                        .font(.system(size: 52, weight: .semibold))
-                        .symbolRenderingMode(.hierarchical)
-                        .foregroundStyle(Color.accentColor)
-                        .frame(width: 98, height: 98)
-                        .handycamGlassCard(cornerRadius: 28)
+                    Image("HandycamHero")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 156)
+                        .shadow(color: .black.opacity(0.18), radius: 14, y: 8)
                 }
-                .padding(.top, 24)
+                .padding(.top, 12)
 
                 VStack(spacing: 8) {
                     Text("Importa tu Handycam")
