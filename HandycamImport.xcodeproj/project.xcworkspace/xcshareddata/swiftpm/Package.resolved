@@ -1,0 +1,15 @@
+{
+  "originHash" : "56b9c1975432a68f543c792894b96ebb5d6ce9cb75eae6271158066cee500be7",
+  "pins" : [
+    {
+      "identity" : "ffmpeg-kit-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/tylerjonesio/ffmpeg-kit-spm",
+      "state" : {
+        "branch" : "main",
+        "revision" : "6053b0e4f8607314ff5e14e0b18fc250c0f87c9b"
+      }
+    }
+  ],
+  "version" : 3
+}

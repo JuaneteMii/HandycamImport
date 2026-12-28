@@ -1,0 +1,80 @@
+name: HandycamImport
+options:
+  bundleIdPrefix: com.handycam
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "26.0"
+  generateEmptyDirectories: true
+
+packages:
+  FFmpegKitSPM:
+    url: https://github.com/tylerjonesio/ffmpeg-kit-spm
+    branch: main
+
+targets:
+  HandycamImport:
+    type: application
+    platform: iOS
+    sources:
+      - path: HandycamImport
+        excludes:
+          - "**/*.md"
+          - "Resources/AppIcon.icon"
+      - path: HandycamImport/Resources/AppIcon.icon
+        type: file
+        buildPhase: resources
+    info:
+      path: HandycamImport/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Handycam
+        CFBundleShortVersionString: "1.0.7"
+        CFBundleVersion: "8"
+        UILaunchScreen:
+          UIColorName: ""
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSPhotoLibraryUsageDescription: "Handycam necesita acceso a tu fototeca para guardar los vídeos y fotos importados desde tu cámara USB."
+        NSPhotoLibraryAddUsageDescription: "Handycam guarda los vídeos convertidos y las fotos de tu cámara en la app Fotos conservando su fecha original."
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: false
+        UIDesignRequiresCompatibility: false
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Handycam Media
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - public.movie
+              - public.mpeg
+              - public.mpeg-2-video
+              - public.mpeg-2-transport-stream
+              - public.avi
+              - public.image
+              - public.folder
+              - public.data
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.handycam.importer
+        PRODUCT_NAME: HandycamImport
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        ENABLE_BITCODE: "NO"
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        SUPPORTS_MACCATALYST: "NO"
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+    dependencies:
+      - package: FFmpegKitSPM
+        product: FFmpeg-Kit
+        embed: true
